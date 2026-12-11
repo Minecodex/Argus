@@ -1,0 +1,6 @@
+{
+  "tag": "v0.0.2-beta",
+  "commit": "d19de73103698afceab426838eac8489d729dcfd",
+  "platform": "linux/amd64",
+  "registry": "docker.io/kakj"
+}
