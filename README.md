@@ -2,7 +2,7 @@
 
 <div align="center">
 
-![Version](https://img.shields.io/badge/version-v0.0.1--beta-b74a2b)
+[![Version](https://img.shields.io/badge/version-v0.0.2--beta-b74a2b)](https://github.com/Minecodex/Argus/releases/tag/v0.0.2-beta)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 ![Go](https://img.shields.io/badge/Go-1.25.8-00ADD8)
 ![React](https://img.shields.io/badge/React-19-149ECA)
@@ -27,9 +27,11 @@ AI 负责理解意图、分析数据和调用工具。资源授权、变更确�
 
 > **Beta 状态**
 >
-> 当前版本为 `v0.0.1-beta`，处于持续开发与验收阶段，不保证历史数据及旧协议兼容。当前部署入口面向 Evaluation；Production Profile 仍受 PostgreSQL 高可用与沙箱隔离架构前件约束，具体范围见[部署说明](deploy/README.md#production-profile)。
+> 当前公开发行是 [v0.0.2-beta](https://github.com/Minecodex/Argus/releases/tag/v0.0.2-beta)（2026-12-11 发布），处于持续开发与验收阶段，不保证历史数据及旧协议兼容。当前部署入口面向 Evaluation；Production Profile 仍受 PostgreSQL 高可用与沙箱隔离架构前件约束，具体范围见[部署说明](deploy/README.md#production-profile)。
 
 ## 核心能力
+
+以下截图于 2026-12-11 使用当前 React 桌面门户和演示数据重新截取，展示实际组件与交互布局。[截图来源与场景](docs/images/README.md)
 
 ### 🤖 智能会话与工具协作
 
@@ -37,7 +39,7 @@ AI 负责理解意图、分析数据和调用工具。资源授权、变更确�
 
 每个会话拥有持久 Workspace，用于上传附件、分析数据、运行脚本和下载产物；计算环境由 OpenSandbox 管理。平台业务变更使用预览与确认流程，远程请求按会话权限模式和已批准计划执行，客户 MCP 遵循独立授权配置。
 
-![Argus 智能会话工作台：会话历史、自然语言任务与资源引用](docs/images/智能对话.png)
+![Argus 智能会话工作台：会话历史、异常分析、工具活动与输入区模型选择](docs/images/智能对话.png)
 
 ### 🖥️ 企业资源与远程运维
 
@@ -45,11 +47,17 @@ AI 负责理解意图、分析数据和调用工具。资源授权、变更确�
 
 企业管理后台集中配置组织、角色、资源授权、模型、凭据和审计。人工远程会话与 AI 执行分别授权，支持终端停靠、会话记录和操作追踪。
 
-![Argus 企业管理后台：主机列表、控制路径与采集状态](docs/images/企业界面.png)
+![Argus 企业管理后台：堡垒机分组、主机状态与 CPU、内存、磁盘趋势](docs/images/企业界面.png)
+
+Kubernetes 资源查询按工作负载、网络、配置、访问控制和存储等类别组织，统一提供命名空间、状态及标签筛选，并将资源详情、日志、终端和操作进度串联到同一工作台。
+
+![Argus Kubernetes 工作台：资源分类、筛选、状态与操作入口](docs/images/Kubernetes工作台.png)
 
 ### 📊 可观测与告警
 
 通过 OpenTelemetry 接入指标、日志和链路，使用 PromQL、KQL 与 SkyWalking GraphQL 查询引擎分析数据。观测查询工作台支持多面板排查，仪表盘提供持续观测与 AI 分析入口；内置模板覆盖已支持的主机、Kubernetes、应用和中间件场景。
+
+![Argus 观测查询：资源范围、指标查询与示例趋势图](docs/images/观测查询.png)
 
 告警中心统一承载当前告警、历史、策略、屏蔽抑制和通知记录，支持邮件及钉钉、飞书、企业微信机器人通知。具体采集支持组合和验收范围见[监控集成目录](docs/plan8/07-integration-catalog.md)与[告警中心](docs/plan6/README.md)。
 
@@ -59,7 +67,7 @@ AI 负责理解意图、分析数据和调用工具。资源授权、变更确�
 
 两个门户共享 UI 组件与 Design Token，支持中文、英文以及浅色、深色主题，当前正式体验与验收范围为桌面 Web。
 
-![Argus 平台管理门户：企业管理员、认证状态与平台管理边界](docs/images/超级管理员界面.png)
+![Argus 平台管理门户：企业与 Sandbox 概览、月度用量和平台审计](docs/images/超级管理员界面.png)
 
 ## 架构
 
@@ -86,9 +94,17 @@ Argus 使用 Go 构建后端，React + TypeScript + Vite 构建门户，通过 K
 
 ## 快速部署
 
-### 获取 v0.0.1-beta
+### 获取 v0.0.2-beta
 
-从 GitHub Beta 发行页下载 `argus-install-v0.0.1-beta.zip`、对应操作系统及架构的 `argusctl-v0.0.1-beta-<os>-<arch>.zip` 和 `SHA256SUMS`。[v0.0.1-beta Release](https://github.com/Minecodex/Argus/releases/tag/v0.0.1-beta)
+从 GitHub Beta 发行页下载 `argus-install-v0.0.2-beta.zip`、对应操作系统及架构的 `argusctl-v0.0.2-beta-<os>-<arch>.zip` 和 `SHA256SUMS`。[v0.0.2-beta Release](https://github.com/Minecodex/Argus/releases/tag/v0.0.2-beta)
+
+| 下载内容 | 发行附件 |
+| --- | --- |
+| 安装资源与签名 Collector / Connector | [argus-install-v0.0.2-beta.zip](https://github.com/Minecodex/Argus/releases/download/v0.0.2-beta/argus-install-v0.0.2-beta.zip) |
+| Linux CLI | [AMD64](https://github.com/Minecodex/Argus/releases/download/v0.0.2-beta/argusctl-v0.0.2-beta-linux-amd64.zip) · [ARM64](https://github.com/Minecodex/Argus/releases/download/v0.0.2-beta/argusctl-v0.0.2-beta-linux-arm64.zip) |
+| macOS CLI | [Intel](https://github.com/Minecodex/Argus/releases/download/v0.0.2-beta/argusctl-v0.0.2-beta-darwin-amd64.zip) · [Apple Silicon](https://github.com/Minecodex/Argus/releases/download/v0.0.2-beta/argusctl-v0.0.2-beta-darwin-arm64.zip) |
+| Windows CLI | [AMD64](https://github.com/Minecodex/Argus/releases/download/v0.0.2-beta/argusctl-v0.0.2-beta-windows-amd64.zip) |
+| 校验与发行清单 | [SHA256SUMS](https://github.com/Minecodex/Argus/releases/download/v0.0.2-beta/SHA256SUMS) · [release-manifest.json](https://github.com/Minecodex/Argus/releases/download/v0.0.2-beta/release-manifest.json) |
 
 CLI 支持 Linux 与 macOS 的 AMD64、ARM64，以及 Windows AMD64。核对 SHA-256 后解压安装包，将 CLI 解压到安装资源根目录。保留 `go.mod`、`deploy/`、`migrations/` 和签名制品的目录结构。Beta 服务镜像支持 Kubernetes `linux/amd64` 节点，镜像摘要与源码提交见 `release-manifest.json`。
 
@@ -102,7 +118,7 @@ CLI 支持 Linux 与 macOS 的 AMD64、ARM64，以及 Windows AMD64。核对 SHA
 
 ### 配置与安装
 
-修改安装包根目录的 `argus-install.yaml`，设置 Kubernetes Context、StorageClass、Ingress Class 和各访问域名。配置已填入 `evaluation`、`oci-registry`、`docker.io/kakj`、`v0.0.1-beta` 和 `IfNotPresent`，可直接使用对应的公开镜像。
+修改安装包根目录的 `argus-install.yaml`，设置 Kubernetes Context、StorageClass、Ingress Class 和各访问域名。配置已填入 `evaluation`、`oci-registry`、`docker.io/kakj`、`v0.0.2-beta` 和 `IfNotPresent`，可直接使用对应的公开镜像。
 
 将 `spec.telemetry` 中三个制品 URI 的主机名改为 `spec.exposure.artifactHost`，保留路径及其余签名元数据。安装器使用配置中的公钥校验随包提供的 Collector 和 Connector。源码部署配置示例及完整字段见[部署说明](deploy/README.md)和[配置 Schema](deploy/schemas/argus-install-config.schema.json)。
 
@@ -154,18 +170,18 @@ chmod +x ./argusctl
 
 ## 镜像与发行组成
 
-Beta 镜像发布在 `docker.io/kakj`，标签统一为 `v0.0.1-beta`。例如后端镜像为 `docker.io/kakj/argus-backend:v0.0.1-beta`。基础中间件版本见 [versions.lock.yaml](deploy/versions.lock.yaml)。
+Beta 镜像发布在 `docker.io/kakj`，标签统一为 `v0.0.2-beta`。例如后端镜像为 `docker.io/kakj/argus-backend:v0.0.2-beta`。基础中间件版本见 [versions.lock.yaml](deploy/versions.lock.yaml)。
 
 | 镜像                                 | 用途                                                        |
 | ------------------------------------ | ----------------------------------------------------------- |
-| `argus-backend:v0.0.1-beta`          | Server、Worker、Gateway、Telemetry 等后端运行角色与辅助程序 |
-| `argus-web:v0.0.1-beta`              | 企业门户、平台门户与模板运行时                              |
-| `argus-workspace:v0.0.1-beta`        | 会话文件分析与脚本计算环境                                  |
-| `argus-workspace-egress:v0.0.1-beta` | Workspace 网络访问控制                                      |
-| `argus-remote-runtime:v0.0.1-beta`   | 经授权的远程执行运行时                                      |
-| `argus-install-tools:v0.0.1-beta`    | 安装 Hook 使用的标准 Kubernetes 工具                        |
-| `minio:v0.0.1-beta`                  | Argus 构建的对象存储镜像                                    |
-| `argus-otelcol:v0.0.1-beta`          | 主机与 Kubernetes 遥测采集                                  |
+| `argus-backend:v0.0.2-beta`          | Server、Worker、Gateway、Telemetry 等后端运行角色与辅助程序 |
+| `argus-web:v0.0.2-beta`              | 企业门户、平台门户与模板运行时                              |
+| `argus-workspace:v0.0.2-beta`        | 会话文件分析与脚本计算环境                                  |
+| `argus-workspace-egress:v0.0.2-beta` | Workspace 网络访问控制                                      |
+| `argus-remote-runtime:v0.0.2-beta`   | 经授权的远程执行运行时                                      |
+| `argus-install-tools:v0.0.2-beta`    | 安装 Hook 使用的标准 Kubernetes 工具                        |
+| `minio:v0.0.2-beta`                  | Argus 构建的对象存储镜像                                    |
+| `argus-otelcol:v0.0.2-beta`          | 主机与 Kubernetes 遥测采集                                  |
 
 Collector/Connector 的可执行制品及安装脚本随版本配套提供，由安装流程发布到本部署的制品存储，再供主机接入与采集安装使用。
 
@@ -180,7 +196,7 @@ MinIO 镜像使用锁定的上游源码构建。构建方式见 [MinIO Dockerfil
 - 完整部署与集群 E2E 另需 Docker、Kubernetes 及上述安装前置条件。
 
 ```bash
-git clone https://github.com/kakj-go/Argus.git
+git clone https://github.com/Minecodex/Argus.git
 cd Argus
 go mod download
 corepack enable
@@ -247,7 +263,7 @@ go run ./cmd/argus-dev e2e run --suite planv2 --kube-context YOUR_ISOLATED_CONTE
 
 ## 贡献
 
-欢迎通过 [Issues](https://github.com/kakj-go/Argus/issues) 报告问题和提出建议，或提交 Pull Request。开发前请阅读 [AGENTS.md](AGENTS.md) 和相关设计文档；涉及架构边界的变化需要同步说明原因、影响并更新文档。
+欢迎通过 [Issues](https://github.com/Minecodex/Argus/issues) 报告问题和提出建议，或提交 Pull Request。开发前请阅读 [AGENTS.md](AGENTS.md) 和相关设计文档；涉及架构边界的变化需要同步说明原因、影响并更新文档。
 
 功能变更应包含相应测试与验收证据。向 `main` 提交 PR 前完成适用检查，合并要求见 [CI 规则](docs/ci.md)。
 
