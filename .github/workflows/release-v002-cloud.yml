@@ -80,13 +80,13 @@ jobs:
           persist-credentials: false
       - uses: actions/download-artifact@v4
         with:
-          name: v002-${{ matrix.image }}-oci
+          name: ${{ matrix.artifact_prefix }}-oci
           github-token: ${{ github.token }}
           run-id: ${{ matrix.run_id }}
           path: .github/release-cloud/oci
       - uses: actions/download-artifact@v4
         with:
-          name: v002-${{ matrix.image }}-proof
+          name: ${{ matrix.artifact_prefix }}-proof
           github-token: ${{ github.token }}
           run-id: ${{ matrix.run_id }}
           path: .github/release-cloud/oci

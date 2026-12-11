@@ -1,18 +1,26 @@
 {
   "images": [
     {
+      "image": "argus-backend",
+      "run_id": 48700875481,
+      "artifact_prefix": "v002-backend"
+    },
+    {
       "image": "argus-remote-runtime",
-      "run_id": 0
+      "run_id": 48701158722,
+      "artifact_prefix": "v002-argus-remote-runtime"
     },
     {
       "image": "argus-install-tools",
-      "run_id": 0
+      "run_id": 48701158722,
+      "artifact_prefix": "v002-argus-install-tools"
     },
     {
       "image": "minio",
-      "run_id": 0
+      "run_id": 48701158722,
+      "artifact_prefix": "v002-minio"
     }
   ],
   "build_run": 0,
-  "phase": "build"
+  "phase": "publish"
 }
