@@ -11,6 +11,7 @@ jobs:
     outputs:
       phase: ${{ steps.mode.outputs.phase }}
       build_run: ${{ steps.mode.outputs.build_run }}
+      matrix: ${{ steps.mode.outputs.matrix }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -24,12 +25,16 @@ jobs:
           assert str(value['build_run']).isdigit()
           with open(os.environ['GITHUB_OUTPUT'],'a') as file:
               file.write(f"phase={value['phase']}\nbuild_run={value['build_run']}\n")
+              file.write('matrix='+json.dumps({'include':value['images']},separators=(',',':'))+'\n')
           PY
   build:
     needs: prepare
     if: needs.prepare.outputs.phase == 'build'
     runs-on: ubuntu-24.04
     timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.prepare.outputs.matrix) }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -41,51 +46,58 @@ jobs:
           path: source
           persist-credentials: false
       - uses: docker/setup-buildx-action@v3
-      - name: Build the frozen backend source
+      - name: Build the frozen image source
         working-directory: source
+        env:
+          IMAGE: ${{ matrix.image }}
         run: |
-          docker buildx build --platform linux/amd64 --file deploy/docker/backend.Dockerfile --tag argus-cloud/argus-backend:v0.0.2-beta --label org.opencontainers.image.source=https://github.com/Minecodex/Argus --label org.opencontainers.image.revision=d19de73103698afceab426838eac8489d729dcfd --label org.opencontainers.image.version=v0.0.2-beta --build-arg VERSION=v0.0.2-beta --build-arg COMMIT=d19de73103698afceab426838eac8489d729dcfd --build-arg BUILD_DATE=2026-12-11T09:55:33+08:00 --provenance=false --output "type=oci,dest=${RUNNER_TEMP}/argus-backend.tar" .
-          python3 ../control/.github/release-cloud/proof.py "${RUNNER_TEMP}/argus-backend.tar" "${RUNNER_TEMP}/argus-backend.proof.json"
+          file="${IMAGE#argus-}"
+          docker buildx build --platform linux/amd64 --file "deploy/docker/${file}.Dockerfile" --tag "argus-cloud/${IMAGE}:v0.0.2-beta" --label org.opencontainers.image.source=https://github.com/Minecodex/Argus --label org.opencontainers.image.revision=d19de73103698afceab426838eac8489d729dcfd --label org.opencontainers.image.version=v0.0.2-beta --build-arg VERSION=v0.0.2-beta --build-arg COMMIT=d19de73103698afceab426838eac8489d729dcfd --build-arg BUILD_DATE=2026-12-11T09:55:33+08:00 --provenance=false --output "type=oci,dest=${RUNNER_TEMP}/${IMAGE}.tar" .
+          python3 ../control/.github/release-cloud/proof.py "${RUNNER_TEMP}/${IMAGE}.tar" "${RUNNER_TEMP}/${IMAGE}.proof.json" --image "$IMAGE"
           git diff --exit-code
       - uses: actions/upload-artifact@v4
         with:
-          name: v002-backend-oci
-          path: ${{ runner.temp }}/argus-backend.tar
+          name: v002-${{ matrix.image }}-oci
+          path: ${{ runner.temp }}/${{ matrix.image }}.tar
           compression-level: 0
           retention-days: 1
       - uses: actions/upload-artifact@v4
         with:
-          name: v002-backend-proof
-          path: ${{ runner.temp }}/argus-backend.proof.json
+          name: v002-${{ matrix.image }}-proof
+          path: ${{ runner.temp }}/${{ matrix.image }}.proof.json
           retention-days: 1
   publish:
     needs: prepare
     if: needs.prepare.outputs.phase == 'publish'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.prepare.outputs.matrix) }}
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
       - uses: actions/download-artifact@v4
         with:
-          name: v002-backend-oci
+          name: v002-${{ matrix.image }}-oci
           github-token: ${{ github.token }}
-          run-id: ${{ needs.prepare.outputs.build_run }}
+          run-id: ${{ matrix.run_id }}
           path: .github/release-cloud/oci
       - uses: actions/download-artifact@v4
         with:
-          name: v002-backend-proof
+          name: v002-${{ matrix.image }}-proof
           github-token: ${{ github.token }}
-          run-id: ${{ needs.prepare.outputs.build_run }}
+          run-id: ${{ matrix.run_id }}
           path: .github/release-cloud/oci
       - name: Verify and publish only the frozen backend image
         working-directory: .github/release-cloud
         env:
           ARGUS_V002_DOCKER_TOKEN: ${{ secrets.ARGUS_V002_DOCKER_TOKEN }}
+          IMAGE: ${{ matrix.image }}
         run: |
           python3 -m venv "${RUNNER_TEMP}/publisher"
           "${RUNNER_TEMP}/publisher/bin/python" -m pip -q install 'requests==2.32.5'
-          python3 proof.py oci/argus-backend.tar verified-proof.json --compare oci/argus-backend.proof.json
+          python3 proof.py "oci/${IMAGE}.tar" verified-proof.json --compare "oci/${IMAGE}.proof.json" --image "$IMAGE"
           mkdir -p logs
-          "${RUNNER_TEMP}/publisher/bin/python" upload_oci.py argus-backend --chunk 16777216
+          "${RUNNER_TEMP}/publisher/bin/python" upload_oci.py "$IMAGE" --chunk 16777216

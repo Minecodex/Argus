@@ -1,1 +1,18 @@
-{"phase": "build", "build_run": 0}
+{
+  "images": [
+    {
+      "image": "argus-remote-runtime",
+      "run_id": 0
+    },
+    {
+      "image": "argus-install-tools",
+      "run_id": 0
+    },
+    {
+      "image": "minio",
+      "run_id": 0
+    }
+  ],
+  "build_run": 0,
+  "phase": "build"
+}

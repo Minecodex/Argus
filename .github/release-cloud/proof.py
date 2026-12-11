@@ -1,6 +1,7 @@
 import argparse, hashlib, json, os, pathlib, subprocess, tarfile
 parser=argparse.ArgumentParser()
 parser.add_argument('archive'); parser.add_argument('output'); parser.add_argument('--compare')
+parser.add_argument('--image',default='argus-backend')
 args=parser.parse_args()
 source='d19de73103698afceab426838eac8489d729dcfd'
 def blob(value): return 'blobs/sha256/'+value.removeprefix('sha256:')
@@ -20,7 +21,7 @@ with tarfile.open(args.archive) as archive:
     for layer in manifest['layers']:
         with archive.extractfile(blob(layer['digest'])) as file:
             assert 'sha256:'+hashlib.file_digest(file,'sha256').hexdigest()==layer['digest']
-        if not args.compare:
+        if not args.compare and args.image=='argus-backend':
             with tarfile.open(fileobj=archive.extractfile(blob(layer['digest'])),mode='r:*') as payload:
                 names={member.name:member for member in payload.getmembers()}
                 executable=next((name for name in names if name.lstrip('./')=='usr/local/bin/argusctl'),None)
@@ -30,9 +31,9 @@ with tarfile.open(args.archive) as archive:
                     version=subprocess.check_output([str(target),'version'],text=True)
                     assert source in version and 'v0.0.2-beta' in version
                     checked_binary=True
-    if not args.compare: assert checked_binary
+    if not args.compare and args.image=='argus-backend': assert checked_binary
 with open(args.archive,'rb') as file: sha=hashlib.file_digest(file,'sha256').hexdigest()
-result={'image':'argus-backend','source_commit':source,'tag':'v0.0.2-beta','platform':'linux/amd64','platform_digest':descriptor['digest'],'config_digest':manifest['config']['digest'],'archive_sha256':sha,'binary_smoke':'passed'}
+result={'image':args.image,'source_commit':source,'tag':'v0.0.2-beta','platform':'linux/amd64','platform_digest':descriptor['digest'],'config_digest':manifest['config']['digest'],'archive_sha256':sha,'binary_smoke':'passed' if args.image=='argus-backend' else 'build_completed'}
 if args.compare: assert result==json.load(open(args.compare))
 pathlib.Path(args.output).write_text(json.dumps(result,indent=2)+'\n')
 print(json.dumps(result))
